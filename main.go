@@ -198,7 +198,8 @@ func main() {
 	}
 	tools := []ToolDefinition{
 		ReadFileDefinition,
-		ListFilesDefinition}
+		ListFilesDefinition,
+		EditFileDefinition}
 	agent := NewAgent(&client, getUserMessage, tools)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
