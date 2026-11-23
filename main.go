@@ -200,24 +200,42 @@ func main() {
 		ReadFileDefinition,
 		ListFilesDefinition,
 		EditFileDefinition}
-	agent := NewAgent(&client, getUserMessage, tools)
+	systemPrompt, err := loadSystemPrompt(systemPromptFile)
+	if err != nil {
+		fmt.Printf("Error: %s\n", err.Error())
+		return
+	}
+
+	agent := NewAgent(&client, getUserMessage, tools, systemPrompt)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	err := agent.Run(ctx)
+	err = agent.Run(ctx)
 	if err != nil {
 		fmt.Printf("Error: %s\n", err.Error())
 	}
+}
+
+const systemPromptFile = "system_prompt.txt"
+
+func loadSystemPrompt(path string) (string, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("failed to load system prompt from %s: %w", path, err)
+	}
+	return strings.TrimSpace(string(content)), nil
 }
 
 func NewAgent(
 	client *anthropic.Client,
 	getUserMessage func() (string, bool),
 	tools []ToolDefinition,
+	systemPrompt string,
 ) *Agent {
 	return &Agent{
 		client:         client,
 		getUserMessage: getUserMessage,
 		tools:          tools,
+		systemPrompt:   systemPrompt,
 	}
 }
 
@@ -225,6 +243,7 @@ type Agent struct {
 	client         *anthropic.Client
 	getUserMessage func() (string, bool)
 	tools          []ToolDefinition
+	systemPrompt   string
 }
 
 func (a *Agent) Run(ctx context.Context) error {
@@ -308,8 +327,9 @@ func (a *Agent) runInference(ctx context.Context, conversation []anthropic.Messa
 
 	message, err := a.client.Messages.New(ctx, anthropic.MessageNewParams{
 		Model:     anthropic.Model("glm-5.3"),
-		MaxTokens: int64(2048),
+		MaxTokens: int64(5000),
 		Messages:  conversation,
+		System:    []anthropic.TextBlockParam{{Text: a.systemPrompt}},
 		Tools:     anthropicTools,
 	})
 	return message, err
