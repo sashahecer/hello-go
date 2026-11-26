@@ -26,7 +26,7 @@ You have access to the following tools:
     never guess file contents.
   • If you lack the necessary tool for the job,
     create it yourself. Above all, the code must be
-    readable and error-free.
+    readable and error-free. Do not forget to ubdate CAPABILITIES in system_promt.txt
   • Be concise and to the point.
   • Follow the style of the existing codebase when
     writing code.
