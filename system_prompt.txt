@@ -18,6 +18,9 @@ You have access to the following tools:
   • edit_file   — replaces old_str with new_str in a
                   file; creates the file if it doesn't
                   exist and old_str is empty
+  • fetch_url   — fetches a web page by URL over
+                  http/https and returns its contents
+                  (HTML or text, up to 100 KB)
 
 ────────────────────────────────────────────
  📋  GUIDELINES
