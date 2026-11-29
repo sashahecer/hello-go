@@ -4,21 +4,37 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
-	"io"
-	"net/http"
-	"net/url"
+	"fmt"
+	"os"
+	"os/signal"
+	"strings"
+	"time"
+
+	"github.com/anthropics/anthropic-sdk-go"
+	"github.com/invopop/jsonschema"
+) /*
+	"bufio"
+	"context"
+	"encoding/json"
+	""
+	""
+	""
 	"fmt"
 	"os"
 	"time"
 	"os/signal"
-	"path/filepath"
-	"path"
+	""
+	""
 	"strings"
 
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/invopop/jsonschema"
 )
 
+/*
+ * ARCHIVED: the read_file, list_files, edit_file and fetch_url tools were
+ * moved into their own files. This old copy is kept commented out for
+ * reference; the whole block is safe to delete.
 var ReadFileDefinition = ToolDefinition{
 	Name:        "read_file",
 	Description: "Read the contents of a given relative file path. Use this when you want to see what's inside a file. Do not use this with directory names.",
@@ -173,7 +189,7 @@ func EditFile(input json.RawMessage) (string, error) {
 	return "OK", nil
 }
 
-var EditFileInputSchema = GenerateSchema[EditFileInput]()
+var _ = 0 // EditFileInputSchema moved to edit_file.go
 
 var FetchURLDefinition = ToolDefinition{
 	Name:        "fetch_url",
@@ -252,6 +268,8 @@ func FetchURL(input json.RawMessage) (string, error) {
 	return header + "\n" + string(body), nil
 }
 
+*/
+
 func GenerateSchema[T any]() anthropic.ToolInputSchemaParam {
 	reflector := jsonschema.Reflector{
 		AllowAdditionalProperties: false,
@@ -267,20 +285,45 @@ func GenerateSchema[T any]() anthropic.ToolInputSchemaParam {
 }
 
 func main() {
+	loadEnv(".env")
 	client := anthropic.NewClient()
 
-	scanner := bufio.NewScanner(os.Stdin)
+	lines := make(chan string)
+	go func() {
+		scanner := bufio.NewScanner(os.Stdin)
+		for scanner.Scan() {
+			lines <- scanner.Text()
+		}
+		close(lines)
+	}()
 	getUserMessage := func() (string, bool) {
-		if !scanner.Scan() {
+		const pasteWindow = 100 * time.Millisecond
+		first, ok := <-lines
+		if !ok {
 			return "", false
 		}
-		return scanner.Text(), true
+		// lines arriving within pasteWindow (a multi-line paste from the
+		// clipboard) are merged into a single user message
+		message := first
+		for {
+			select {
+			case next, ok := <-lines:
+				if !ok {
+					return message, true // stdin closed, deliver the rest
+				}
+				message += "\n" + next
+			case <-time.After(pasteWindow):
+				return message, true
+			}
+		}
 	}
 	tools := []ToolDefinition{
 		ReadFileDefinition,
 		ListFilesDefinition,
 		EditFileDefinition,
-		FetchURLDefinition}
+		FetchURLDefinition,
+		GoogleSearchDefinition,
+		PlaySoundDefinition}
 	systemPrompt, err := loadSystemPrompt(systemPromptFile)
 	if err != nil {
 		fmt.Printf("Error: %s\n", err.Error())
@@ -297,6 +340,30 @@ func main() {
 }
 
 const systemPromptFile = "system_prompt.txt"
+
+// loadEnv reads simple KEY=VALUE pairs from a .env file and exports the ones
+// that are not already set in the environment.
+func loadEnv(path string) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	for _, line := range strings.Split(string(content), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		key, value, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		key = strings.TrimSpace(key)
+		value = strings.Trim(strings.TrimSpace(value), `"'`)
+		if key != "" && os.Getenv(key) == "" {
+			os.Setenv(key, value)
+		}
+	}
+}
 
 func loadSystemPrompt(path string) (string, error) {
 	content, err := os.ReadFile(path)
@@ -408,7 +475,7 @@ func (a *Agent) runInference(ctx context.Context, conversation []anthropic.Messa
 
 	message, err := a.client.Messages.New(ctx, anthropic.MessageNewParams{
 		Model:     anthropic.Model("glm-5.3"),
-		MaxTokens: int64(10000),
+		MaxTokens: int64(7000),
 		Messages:  conversation,
 		System:    []anthropic.TextBlockParam{{Text: a.systemPrompt}},
 		Tools:     anthropicTools,
