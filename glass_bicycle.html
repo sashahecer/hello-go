@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Велосипед из стекла</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 30%, #223055, #101024 70%);
+    font-family: "Segoe UI", sans-serif;
+    color: #cfeeff;
+  }
+  h1 { font-weight: 300; letter-spacing: 3px; text-shadow: 0 0 12px #7fc4f0; }
+  svg { filter: drop-shadow(0 0 18px rgba(127, 196, 240, 0.45)); }
+</style>
+</head>
+<body>
+<h1> Велосипед из стекла</h1>
+<svg width="640" height="440" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="Прозрачный стеклянный велосипед">
+  <defs>
+    <linearGradient id="glassFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#d9f4ff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#6fb6e8" stop-opacity="0.10"/>
+    </linearGradient>
+    <linearGradient id="glassEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="50%"  stop-color="#9adcff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- тени на полу -->
+  <ellipse cx="170" cy="418" rx="78" ry="9" fill="#6fb6e8" opacity="0.18"/>
+  <ellipse cx="470" cy="418" rx="78" ry="9" fill="#6fb6e8" opacity="0.18"/>
+
+  <!-- заднее колесо -->
+  <circle cx="170" cy="330" r="85" fill="none" stroke="url(#glassEdge)" stroke-width="8"/>
+  <circle cx="170" cy="330" r="72" fill="url(#glassFill)" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>
+  <g stroke="url(#glassEdge)" stroke-width="2" opacity="0.75">
+    <line x1="170" y1="258" x2="170" y2="402"/>
+    <line x1="98"  y1="330" x2="242" y2="330"/>
+    <line x1="119" y1="279" x2="221" y2="381"/>
+    <line x1="119" y1="381" x2="221" y2="279"/>
+    <animateTransform attributeName="transform" type="rotate"
+        from="0 170 330" to="360 170 330" dur="6s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="170" cy="330" r="10" fill="url(#glassFill)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/>
+  <path d="M 112 292 A 85 85 0 0 1 170 245" fill="none" stroke="#ffffff"
+        stroke-width="4" opacity="0.8" stroke-linecap="round"/>
+
+  <!-- переднее колесо -->
+  <circle cx="470" cy="330" r="85" fill="none" stroke="url(#glassEdge)" stroke-width="8"/>
+  <circle cx="470" cy="330" r="72" fill="url(#glassFill)" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>
+  <g stroke="url(#glassEdge)" stroke-width="2" opacity="0.75">
+    <line x1="470" y1="258" x2="470" y2="402"/>
+    <line x1="398" y1="330" x2="542" y2="330"/>
+    <line x1="419" y1="279" x2="521" y2="381"/>
+    <line x1="419" y1="381" x2="521" y2="279"/>
+    <animateTransform attributeName="transform" type="rotate"
+        from="0 470 330" to="360 470 330" dur="6s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="470" cy="330" r="10" fill="url(#glassFill)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/>
+  <path d="M 412 292 A 85 85 0 0 1 470 245" fill="none" stroke="#ffffff"
+        stroke-width="4" opacity="0.8" stroke-linecap="round"/>
+
+  <!-- стеклянная рама -->
+  <g stroke="url(#glassEdge)" stroke-width="7" stroke-linecap="round" fill="none">
+    <line x1="170" y1="330" x2="310" y2="330"/>   <!-- перья (цепь) -->
+    <line x1="170" y1="330" x2="272" y2="192"/>   <!-- перья (сиденье) -->
+    <line x1="310" y1="330" x2="272" y2="192"/>   <!-- подседельная труба -->
+    <line x1="310" y1="330" x2="416" y2="238"/>   <!-- нижняя труба -->
+    <line x1="272" y1="192" x2="400" y2="198"/>   <!-- верхняя труба -->
+    <line x1="400" y1="192" x2="416" y2="238"/>   <!-- рулевая труба -->
+    <line x1="416" y1="238" x2="470" y2="330"/>   <!-- вилка -->
+  </g>
+
+  <!-- седло, руль, шатуны с педалями -->
+  <g stroke="#ffffff" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round">
+    <line x1="272" y1="192" x2="266" y2="168"/>   <!-- подседельный штырь -->
+    <line x1="242" y1="166" x2="292" y2="166"/>   <!-- седло -->
+    <line x1="400" y1="192" x2="392" y2="150"/>   <!-- вынос руля -->
+    <line x1="364" y1="150" x2="420" y2="150"/>   <!-- руль -->
+    <line x1="310" y1="330" x2="288" y2="368"/>   <!-- шатун 1 -->
+    <line x1="272" y1="368" x2="304" y2="368"/>   <!-- педаль 1 -->
+    <line x1="310" y1="330" x2="332" y2="292"/>   <!-- шатун 2 -->
+    <line x1="316" y1="292" x2="348" y2="292"/>   <!-- педаль 2 -->
+  </g>
+  <circle cx="310" cy="330" r="8" fill="url(#glassFill)" stroke="#ffffff"
+          stroke-opacity="0.8" stroke-width="2"/>
+
+  <!-- искры-блики -->
+  <g fill="#ffffff" opacity="0.9">
+    <path d="M 330 186 L 334 202 L 350 206 L 334 210 L 330 226 L 326 210 L 310 206 L 326 202 Z"/>
+    <path d="M 240 244 L 243 256 L 255 259 L 243 262 L 240 274 L 237 262 L 225 259 L 237 256 Z"/>
+    <path d="M 450 244 L 453 256 L 465 259 L 453 262 L 450 274 L 447 262 L 435 259 L 447 256 Z"/>
+  </g>
+</svg>
+</body>
+</html>
