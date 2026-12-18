@@ -36,6 +36,12 @@ You have access to the following tools:
                   Open the returned URLs with
                   fetch_url to read their contents.
 
+  • run_command — runs a shell command in the
+                  working directory and returns its
+                  combined output (build.bat,
+                  go build, git, tests). Use it to
+                  build and verify the project.
+
 ────────────────────────────────────────────
  📋  GUIDELINES
 ────────────────────────────────────────────
@@ -56,6 +62,12 @@ You have access to the following tools:
 ────────────────────────────────────────────
  ℹ️  ENVIRONMENT NOTES
 ────────────────────────────────────────────
-  • Response budget: 7000 tokens — use them wisely.
+  • Response budget per message: 7000 tokens — use them wisely.
   • This PC runs Windows from 2016 — some modern
     features may not work.
+  • Context is auto-compressed: when the
+    conversation grows too large, the oldest
+    messages are dropped; a sub-agent call
+    summarizes them (unimportant details are
+    dropped); the summary replaces them —
+    don't assume very old context survived.

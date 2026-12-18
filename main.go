@@ -284,6 +284,10 @@ func GenerateSchema[T any]() anthropic.ToolInputSchemaParam {
 	}
 }
 
+// agentModel is the model used by the main agent and by the context
+// compression sub-agent (see context.go).
+const agentModel = anthropic.Model("glm-5.3")
+
 func main() {
 	loadEnv(".env")
 	client := anthropic.NewClient()
@@ -323,7 +327,8 @@ func main() {
 		EditFileDefinition,
 		FetchURLDefinition,
 		GoogleSearchDefinition,
-		PlaySoundDefinition}
+		PlaySoundDefinition,
+		RunCommandDefinition}
 	systemPrompt, err := loadSystemPrompt(systemPromptFile)
 	if err != nil {
 		fmt.Printf("Error: %s\n", err.Error())
@@ -379,11 +384,27 @@ func NewAgent(
 	tools []ToolDefinition,
 	systemPrompt string,
 ) *Agent {
+	contextTokenLimit := envInt("CONTEXT_TOKEN_LIMIT", defaultContextTokenLimit)
+	contextKeepTokens := envInt("CONTEXT_KEEP_TOKENS", defaultContextKeepTokens)
+	if contextKeepTokens >= contextTokenLimit {
+		contextKeepTokens = contextTokenLimit / 2
+	}
+	// context compression settings (see context.go): the dropped history is
+	// summarized by a sub-agent unless CONTEXT_SUMMARY=off
+	contextSummary := envBool("CONTEXT_SUMMARY", true)
+	contextSummaryTokens := envInt("CONTEXT_SUMMARY_TOKENS", defaultContextSummaryTokens)
+	if contextSummaryTokens <= 0 {
+		contextSummaryTokens = defaultContextSummaryTokens
+	}
 	return &Agent{
 		client:         client,
 		getUserMessage: getUserMessage,
 		tools:          tools,
 		systemPrompt:   systemPrompt,
+		contextTokenLimit:    contextTokenLimit,
+		contextKeepTokens:    contextKeepTokens,
+		contextSummary:       contextSummary,
+		contextSummaryTokens: contextSummaryTokens,
 	}
 }
 
@@ -392,6 +413,14 @@ type Agent struct {
 	getUserMessage func() (string, bool)
 	tools          []ToolDefinition
 	systemPrompt   string
+
+	// context compression settings (see context.go), in estimated tokens:
+	// old messages are dropped above the limit; the kept tail targets keep;
+	// the dropped part is summarized by a sub-agent (see context.go)
+	contextTokenLimit    int
+	contextKeepTokens    int
+	contextSummary       bool
+	contextSummaryTokens int
 }
 
 func (a *Agent) Run(ctx context.Context) error {
@@ -411,6 +440,10 @@ func (a *Agent) Run(ctx context.Context) error {
 			userMessage := anthropic.NewUserMessage(anthropic.NewTextBlock("time now: " + runAt + " message: " + userInput))
 			conversation = append(conversation, userMessage)
 		}
+
+		// compress the context when it grows too large (see context.go):
+		// a sub-agent summarizes the dropped history
+		conversation = a.compressContext(ctx, conversation)
 
 		message, err := a.runInference(ctx, conversation)
 		if err != nil {
@@ -474,7 +507,7 @@ func (a *Agent) runInference(ctx context.Context, conversation []anthropic.Messa
 	}
 
 	message, err := a.client.Messages.New(ctx, anthropic.MessageNewParams{
-		Model:     anthropic.Model("glm-5.3"),
+		Model:     agentModel,
 		MaxTokens: int64(7000),
 		Messages:  conversation,
 		System:    []anthropic.TextBlockParam{{Text: a.systemPrompt}},
